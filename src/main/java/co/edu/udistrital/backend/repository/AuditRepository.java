@@ -15,9 +15,13 @@ public class AuditRepository {
 
     public void save(ObjectId actor, String action, String entity, ObjectId entityId,
             Document before, Document after, String reason) {
-        mongo.getCollection("auditoria").insertOne(new Document("por", actor).append("fecha", new Date())
-                .append("accion", action).append("entidad", entity).append("entidadId", entityId)
-                .append("anterior", before).append("nuevo", after).append("motivo", reason));
+        Document entry = new Document("por", actor).append("fecha", new Date())
+                .append("accion", action).append("entidad", entity).append("entidadId", entityId);
+        // Optional schema fields must be absent rather than BSON null.
+        if (before != null) entry.append("anterior", before);
+        if (after != null) entry.append("nuevo", after);
+        if (reason != null && !reason.isBlank()) entry.append("motivo", reason.strip());
+        mongo.getCollection("auditoria").insertOne(entry);
     }
 
     public void saveProduct(ObjectId actor, String action, Product saved, Product before) {
