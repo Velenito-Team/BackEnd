@@ -11,6 +11,11 @@ public class FixedExpenseController {
 
     public FixedExpenseController(FixedExpenseService service) { this.service = service; }
 
+    @GetMapping("/summary")
+    public FixedExpenseService.MonthlySummary summary(@RequestParam String mes) {
+        return service.summary(mes);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public FixedExpenseService.FixedExpense create(@RequestBody FixedExpenseService.FixedExpenseRequest request) {
