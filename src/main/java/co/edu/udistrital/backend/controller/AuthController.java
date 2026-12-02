@@ -14,6 +14,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,6 +35,14 @@ public class AuthController {
     }
 
     public record LoginRequest(String usuario, String contrasena) { }
+
+    public record CsrfView(String token, String headerName) { }
+
+    @GetMapping("/csrf")
+    public ResponseEntity<CsrfView> csrf(CsrfToken token) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(new CsrfView(token.getToken(), token.getHeaderName()));
+    }
 
     @PostMapping("/login")
     public UserService.UserView login(@RequestBody LoginRequest request,

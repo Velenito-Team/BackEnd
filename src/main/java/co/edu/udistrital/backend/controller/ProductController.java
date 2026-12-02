@@ -1,6 +1,7 @@
 package co.edu.udistrital.backend.controller;
 
-import co.edu.udistrital.backend.model.Product;
+import co.edu.udistrital.backend.dto.ProductRequest;
+import co.edu.udistrital.backend.dto.ProductView;
 import co.edu.udistrital.backend.service.ProductService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -25,23 +26,23 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> findAll(@RequestParam(required = false) String search) {
-        return service.search(search);
+    public List<ProductView> findAll(@RequestParam(required = false) String search) {
+        return service.listProducts(search);
     }
 
     @GetMapping("/{id}")
-    public Product findById(@PathVariable String id) {
-        return service.findById(id);
+    public ProductView findById(@PathVariable String id) {
+        return service.getProduct(id);
     }
 
     @PostMapping
-    public ResponseEntity<Product> create(@RequestBody Product product) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(product));
+    public ResponseEntity<ProductView> create(@RequestBody ProductRequest product) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createProduct(product));
     }
 
     @PutMapping("/{id}")
-    public Product update(@PathVariable String id, @RequestBody Product product) {
-        return service.update(id, product);
+    public ProductView update(@PathVariable String id, @RequestBody ProductRequest product) {
+        return service.updateProduct(id, product);
     }
 
     @DeleteMapping("/{id}")

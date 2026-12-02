@@ -1,6 +1,8 @@
 package co.edu.udistrital.backend.service;
 
 import co.edu.udistrital.backend.model.Product;
+import co.edu.udistrital.backend.dto.ProductRequest;
+import co.edu.udistrital.backend.dto.ProductView;
 import co.edu.udistrital.backend.repository.ProductRepository;
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,6 +25,46 @@ public class ProductService {
 
     public List<Product> findAll() {
         return repository.findAll();
+    }
+
+    public List<ProductView> listProducts(String search) {
+        return search(search).stream().map(ProductService::view).toList();
+    }
+
+    public ProductView getProduct(String id) {
+        return view(findById(id));
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public ProductView createProduct(ProductRequest request) {
+        return view(create(entity(request)));
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public ProductView updateProduct(String id, ProductRequest request) {
+        return view(update(id, entity(request)));
+    }
+
+    private static Product entity(ProductRequest request) {
+        if (request == null) return null;
+        Product product = new Product();
+        product.setNombre(request.nombre());
+        product.setCategoria(request.categoria());
+        product.setPrecioCompra(request.precioCompra());
+        product.setPrecioVenta(request.precioVenta());
+        product.setUnidad(request.unidad());
+        product.setFraccionable(Boolean.TRUE.equals(request.fraccionable()));
+        product.setStock(request.stock());
+        product.setUmbralMinimo(request.umbralMinimo());
+        product.setActivo(request.activo() == null || request.activo());
+        return product;
+    }
+
+    private static ProductView view(Product product) {
+        return new ProductView(product.getId(), product.getNombre(), product.getNombreNormalizado(),
+                product.getCategoria(), product.getCategoriaNormalizada(), product.getPrecioCompra(),
+                product.getPrecioVenta(), product.getUnidad(), product.isFraccionable(), product.getStock(),
+                product.getUmbralMinimo(), product.isActivo(), product.getCreadoEn(), product.getActualizadoEn());
     }
 
     public List<Product> search(String name) {
